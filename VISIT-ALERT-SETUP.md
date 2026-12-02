@@ -1,42 +1,21 @@
-# Anonymous website visit email alerts
+# Anonymous visit email alerts
 
-This site is hosted as a static GitHub Pages page. A static page cannot safely send email directly, so this setup uses Google Apps Script as a small mail endpoint.
+The website sends a small anonymous visit notification using FormSubmit's AJAX endpoint. Its documented AJAX method supports cross-origin requests from static websites and sends the submission to the target inbox. See:
+- https://formsubmit.co/ajax-documentation
+- https://formsubmit.co/documentation
 
-The alert includes the timestamp (India time), page path, page title, and referring website origin only. It does not collect IP addresses, names, email addresses, precise location, browser fingerprints, or full referrer URLs.
+## One-time activation
 
-The endpoint is rate-limited to one email per minute and a maximum of 30 alerts per day.
+1. Open the live website once: https://narayanggggg.github.io/Misa-I-m-sorry-duriya-khatam-karte-hain.../
+2. Check the inbox for `narayansingh965466@gmail.com` (also check Spam) for FormSubmit's activation email.
+3. Click the activation link in that email. FormSubmit does not deliver alerts until the inbox owner activates the address.
 
-## 1. Create the mail endpoint
+After activation, open the site from a new private/incognito tab to test a fresh visit notification. The page limits repeat notifications to one per tab every 30 minutes.
 
-1. Open https://script.new while signed in to the Google account that should send the alerts.
-2. Replace the starter code with the contents of `google-apps-script/Code.gs` from this repository.
-3. In **Project Settings**, under **Script Properties**, add:
-   - Property: `ALERT_EMAIL`
-   - Value: the Gmail inbox where alerts should arrive.
-4. Set the project time zone to **Asia/Kolkata**.
+## Privacy and limitation
 
-## 2. Deploy it
+The alert email contains only an India-time timestamp, page path, page title, and referrer origin when available. It does not deliberately submit a visitor's name, email address, or IP address. The notification provider necessarily receives the web request and may process connection metadata under its own privacy policy.
 
-1. Click **Deploy → New deployment** and select **Web app**.
-2. Set **Execute as** to **Me**.
-3. Set **Who has access** to **Anyone**.
-4. Click **Deploy**, approve Google's requested permissions, and copy the Web app URL ending in `/exec`.
+For privacy, note that the current FormSubmit endpoint includes the destination email address in the public page source. After activation, FormSubmit can issue a random endpoint identifier to replace the address. Do not share account passwords or verification codes; an endpoint identifier is not a password, but it should still be treated as configuration data.
 
-The endpoint URL will be visible in the website's public source after setup. Never put a Gmail password, Google token, or other secret in the website code. The endpoint includes a cooldown and daily sending cap, but is not intended to withstand deliberate abuse.
-
-## 3. Connect the website
-
-1. Open `index.html` in this repository.
-2. Find `VISIT_ALERT_ENDPOINT`.
-3. Paste the Web app URL between the quotes.
-4. Commit the change and let GitHub Pages publish it.
-
-The page sends one alert per browser tab every 30 minutes. Browser privacy settings, blockers, network restrictions, or mail quotas can prevent an alert from arriving. This is not proof of who opened the page.
-
-## 4. Verify
-
-Open the published page in a private/incognito window after the endpoint URL is configured and the site has updated. Check the Gmail inbox (including Spam).
-
-## Privacy notice
-
-The page displays a short notice that anonymous visit alerts are sent to the site owner. Do not use this setup to identify or track a person; it does not establish who visited.
+This basic static-site notification is not tamper-proof and cannot confirm a visitor's identity.
