@@ -44,7 +44,7 @@ main{position:relative;z-index:1}
 <p class="apology-signoff">I'm genuinely sorry. ❤️</p>
 </section>
 <div class="signs"><div class="sigbox"><label>Party A · Signature</label><div class="name">Harnarayan ♥</div></div><div class="sigbox"><label>Party B · Your signature</label><canvas id="sig" class="sigcanvas"></canvas><button class="button secondary" id="clear" style="margin-top:10px">Clear signature</button></div></div><p class="date"><b>Date:</b> 27 November 2026</p>
-</article><div class="actions"><button class="button" onclick="window.print()">Print / Save as PDF ♥</button><button class="button secondary" id="share">Share this contract</button></div><p class="note">To save as PDF: choose “Save as PDF” in your browser's print dialog.</p><div class="footer">With affection, a little chaos, and a whole lot of heart. ♥</div></main>
+</article><div class="actions"><button class="button" onclick="window.print()">Print / Save as PDF ♥</button><button class="button secondary" id="share">Share this contract</button></div><p class="note">To save as PDF: choose “Save as PDF” in your browser's print dialog.<br><span style="font-size:11px">This page sends an anonymous visit alert to the site owner. No IP address or personal identifiers are collected.</span></p><div class="footer">With affection, a little chaos, and a whole lot of heart. ♥</div></main>
 <script>
 document.getElementById('enter').onclick=()=>document.getElementById('cover').classList.add('hide');
 const c=document.getElementById('sig'),ctx=c.getContext('2d');let drawing=false;
@@ -53,4 +53,43 @@ function point(e){const r=c.getBoundingClientRect();return [e.clientX-r.left,e.c
 c.addEventListener('pointerdown',e=>{drawing=true;c.setPointerCapture(e.pointerId);let p=point(e);ctx.beginPath();ctx.moveTo(...p)});
 c.addEventListener('pointermove',e=>{if(!drawing)return;let p=point(e);ctx.lineTo(...p);ctx.stroke()});c.addEventListener('pointerup',()=>drawing=false);c.addEventListener('pointercancel',()=>drawing=false);
 document.getElementById('clear').onclick=()=>{ctx.clearRect(0,0,c.width,c.height)};
-document.getElementById('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'The Love Contract',text:'A romantic little contract. Sign the contract, baby.'})}catch(e){}}else{await navigator.clipboard.writeText(location.href);alert('Link copied!')}};</script></body></html>
+document.getElementById('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'The Love Contract',text:'A romantic little contract. Sign the contract, baby.'})}catch(e){}}else{await navigator.clipboard.writeText(location.href);alert('Link copied!')}};
+/* Anonymous owner-only page-visit alert.
+   Paste your deployed Google Apps Script Web App URL below.
+   No IP address, personal identifiers, or full referrer URL is sent. */
+const VISIT_ALERT_ENDPOINT = "";
+(function sendAnonymousVisitAlert(){
+  if (!VISIT_ALERT_ENDPOINT) return;
+  try {
+    const key = "ownerVisitAlertSentAt";
+    const lastSent = Number(sessionStorage.getItem(key) || "0");
+    if (Date.now() - lastSent < 30 * 60 * 1000) return;
+
+    let source = "Direct / referrer not shared";
+    if (document.referrer) {
+      try { source = new URL(document.referrer).origin; }
+      catch (e) { source = "Referrer unavailable"; }
+    }
+
+    const payload = new URLSearchParams({
+      page: location.origin + location.pathname,
+      title: document.title,
+      source: source
+    });
+
+    sessionStorage.setItem(key, String(Date.now()));
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(VISIT_ALERT_ENDPOINT, payload);
+    } else {
+      fetch(VISIT_ALERT_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        body: payload,
+        keepalive: true
+      }).catch(function(){});
+    }
+  } catch (e) {
+    // Notifications are best-effort and never interrupt the page.
+  }
+})();
+</script></body></html>
